@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skyline Sprint — Cloud9 Booth Mini Game</title>
+<style>body{margin:0;font-family:system-ui;background:#0b1020;color:#fff;display:grid;place-items:center;min-height:100vh}main{text-align:center}canvas{background:linear-gradient(#16224a,#0b1020);border:2px solid #39c2ff;border-radius:16px;max-width:94vw;height:auto}button{font-size:20px;padding:10px 22px;margin:6px;border-radius:10px;border:0;background:#39c2ff;color:#04101f;font-weight:700}</style></head>
+<body><main><h1>Skyline Sprint</h1><p>60-second booth run. Catch the orbs, dodge the blocks. Arrow keys / A,D or tap.</p>
+<canvas id="c" width="420" height="560"></canvas><div id="hud"></div>
+<button id="left">◀</button><button id="start">Start</button><button id="right">▶</button></main>
+<script type="module">
+import {createGame,move,step,summary,LANES} from './game.js';
+let s=createGame(Date.now()%100000),run=false;const cv=document.getElementById('c'),x=cv.getContext('2d'),hud=document.getElementById('hud');
+function draw(){x.clearRect(0,0,420,560);const w=420/LANES;for(let i=0;i<LANES;i++){x.strokeStyle='#27406e';x.strokeRect(i*w,0,w,560)}
+for(const it of s.items){x.fillStyle=it.kind==='orb'?'#ffd23f':'#ff4d6d';x.beginPath();x.arc(it.lane*w+w/2,it.row*52+26,it.kind==='orb'?16:20,0,7);x.fill()}
+x.fillStyle='#39c2ff';x.beginPath();x.moveTo(s.lane*w+w/2,500);x.lineTo(s.lane*w+12,545);x.lineTo(s.lane*w+w-12,545);x.fill();
+const m=summary(s);hud.textContent=`Score ${m.score} · Lives ${m.lives} · Combo x${m.combo} · Time ${Math.max(0,60-Math.floor(m.tick/60))}s`+(m.over?' · GAME OVER':'');}
+function loop(){if(!run)return;step(s);draw();if(!s.over)requestAnimationFrame(loop);else run=false}
+document.getElementById('start').onclick=()=>{s=createGame(Date.now()%100000);run=true;loop()};
+document.getElementById('left').onclick=()=>{move(s,-1);draw()};document.getElementById('right').onclick=()=>{move(s,1);draw()};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(s,-1);if(e.key==='ArrowRight'||e.key==='d')move(s,1);draw()});draw();
+</script></body></html>
